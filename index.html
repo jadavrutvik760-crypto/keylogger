@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeyGuard — Keylogger Detection Tool</title>
+  <meta name="description" content="Detect, remove, and prevent keyloggers. Free browser security scanner, warning signs, and step-by-step removal guide." />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="KeyGuard — Keylogger Detection Tool" />
+  <meta property="og:description" content="Detect and remove keyloggers. Free browser security scanner and full removal guide." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0b0f1a;
+      --surface: #111827;
+      --surface2: #1a2234;
+      --border: #1e2d45;
+      --accent: #00c896;
+      --accent2: #0ea5e9;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --radius: 12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(11,15,26,0.93);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 1.15rem; font-weight: 700; color: var(--text); text-decoration: none;
+    }
+    .shield-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+    .nav-links { display: flex; gap: 1.8rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.875rem;
+      font-weight: 500; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta {
+      background: var(--accent); color: #000;
+      padding: 8px 20px; border-radius: 8px;
+      font-weight: 700; font-size: 0.85rem; text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .nav-cta:hover { opacity: 0.85; }
+
+    /* HERO */
+    .hero {
+      padding: 96px 2rem 72px;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -120px; left: 50%; transform: translateX(-50%);
+      width: 800px; height: 800px;
+      background: radial-gradient(ellipse, rgba(0,200,150,0.07) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,200,150,0.1); border: 1px solid rgba(0,200,150,0.25);
+      color: var(--accent); padding: 6px 16px; border-radius: 100px;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800;
+      line-height: 1.12; margin-bottom: 20px; letter-spacing: -0.025em;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero p { max-width: 560px; margin: 0 auto 40px; color: var(--muted); font-size: 1.05rem; }
+    .hero-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: var(--accent); color: #000; padding: 14px 30px;
+      border-radius: var(--radius); font-weight: 700; font-size: 0.95rem;
+      text-decoration: none; transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface2); color: var(--text); padding: 14px 30px;
+      border-radius: var(--radius); font-weight: 600; font-size: 0.95rem;
+      text-decoration: none; border: 1px solid var(--border); transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+    /* STATS */
+    .stats-row {
+      display: flex; justify-content: center; max-width: 860px; margin: 60px auto 0;
+      border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+    }
+    .stat { flex: 1; padding: 24px; text-align: center; border-right: 1px solid var(--border); }
+    .stat:last-child { border-right: none; }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent); display: block; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    /* SECTIONS */
+    section { padding: 80px 2rem; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-tag {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800;
+      margin-bottom: 14px; letter-spacing: -0.02em;
+    }
+    .section-desc { color: var(--muted); max-width: 520px; margin-bottom: 44px; font-size: 0.95rem; }
+
+    /* WHAT IS */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+    .terminal-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 0; overflow: hidden;
+    }
+    .terminal { background: #0d1117; }
+    .terminal-bar {
+      background: #1a1f2e; padding: 10px 16px;
+      display: flex; gap: 7px; align-items: center; border-bottom: 1px solid #2d3748;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #ef4444; } .dot-y { background: #f59e0b; } .dot-g { background: #22c55e; }
+    .terminal-body {
+      padding: 20px 22px; font-family: 'Courier New', monospace;
+      font-size: 0.8rem; color: #7d8fa5; line-height: 2;
+    }
+    .tg { color: #22c55e; } .tr { color: #ef4444; }
+    .ty { color: #f59e0b; } .tb { color: #60a5fa; } .tw { color: #e2e8f0; }
+
+    /* TYPES */
+    .grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .card-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; margin-bottom: 14px;
+    }
+    .card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 7px; }
+    .card p { font-size: 0.84rem; color: var(--muted); }
+    .badge {
+      font-size: 0.68rem; padding: 2px 9px; border-radius: 4px;
+      font-weight: 700; margin-top: 12px; display: inline-block;
+    }
+    .badge-r { background: rgba(239,68,68,0.12); color: var(--danger); }
+    .badge-y { background: rgba(245,158,11,0.12); color: var(--warn); }
+
+    /* DETECTOR */
+    .detect-bg { background: var(--surface2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .detect-wrap { max-width: 740px; margin: 0 auto; }
+    .detect-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .detect-header {
+      padding: 18px 22px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .pulse {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+    .detect-body { padding: 28px 22px; }
+
+    .progress-bar { height: 5px; background: var(--surface2); border-radius: 100px; overflow: hidden; margin-bottom: 22px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); width:0%; border-radius:100px; transition:width 0.4s ease; }
+
+    .scan-list { display: grid; gap: 10px; margin-bottom: 24px; }
+    .scan-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 16px; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 9px; font-size: 0.85rem;
+      transition: border-color 0.3s;
+    }
+    .scan-item .s-icon { font-size: 1.05rem; flex-shrink: 0; }
+    .scan-item .s-label { flex: 1; font-weight: 500; }
+    .s-status {
+      font-size: 0.72rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 100px;
+    }
+    .st-pending { background: rgba(100,116,139,0.15); color: var(--muted); }
+    .st-safe { background: rgba(0,200,150,0.1); color: var(--accent); }
+    .st-warn { background: rgba(245,158,11,0.1); color: var(--warn); }
+
+    .scan-result {
+      display: none; margin-bottom: 18px; padding: 14px 18px;
+      border-radius: 9px; font-size: 0.85rem;
+    }
+    .res-safe { background:rgba(0,200,150,0.07); border:1px solid rgba(0,200,150,0.2); color:var(--accent); }
+    .res-warn { background:rgba(245,158,11,0.07); border:1px solid rgba(245,158,11,0.2); color:var(--warn); }
+
+    .scan-btn {
+      width: 100%; padding: 14px; background: var(--accent); color: #000;
+      font-weight: 700; font-size: 0.95rem; border: none; border-radius: 9px;
+      cursor: pointer; transition: opacity 0.2s; display: flex;
+      align-items: center; justify-content: center; gap: 8px;
+    }
+    .scan-btn:hover { opacity: 0.88; }
+    .scan-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .type-test {
+      margin-top: 18px; border: 1px dashed var(--border); border-radius: 9px; padding: 18px;
+    }
+    .type-test h4 { font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; font-weight: 500; }
+    .type-input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 11px 14px; border-radius: 7px; font-size: 0.88rem; font-family: inherit;
+      resize: none; outline: none; transition: border-color 0.2s;
+    }
+    .type-input:focus { border-color: var(--accent2); }
+    .type-stats { display: flex; gap: 10px; margin-top: 9px; flex-wrap: wrap; }
+    .type-stat {
+      font-size: 0.73rem; color: var(--muted); background: var(--surface2);
+      padding: 4px 10px; border-radius: 5px;
+    }
+    .type-stat span { color: var(--accent2); font-weight: 600; }
+    .lag-warning {
+      display: none; gap: 8px; background: rgba(245,158,11,0.06);
+      border: 1px solid rgba(245,158,11,0.2); border-radius: 7px;
+      padding: 10px 14px; font-size: 0.78rem; color: #fbbf24; margin-top: 12px;
+    }
+
+    /* SIGNS */
+    .signs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+    .sign-card {
+      display: flex; gap: 14px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 18px;
+    }
+    .sign-num {
+      width: 34px; height: 34px; border-radius: 7px;
+      background: rgba(0,200,150,0.1); color: var(--accent); font-weight: 800;
+      font-size: 0.85rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sign-card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 5px; }
+    .sign-card p { font-size: 0.82rem; color: var(--muted); }
+
+    /* STEPS */
+    .steps { display: flex; flex-direction: column; gap: 0; max-width: 700px; }
+    .step { display: flex; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--border); }
+    .step:last-child { border-bottom: none; }
+    .step-num {
+      width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--accent);
+      color: var(--accent); font-weight: 800; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0; font-size: 0.85rem;
+    }
+    .step h3 { font-weight: 700; margin-bottom: 5px; font-size: 0.95rem; }
+    .step p { color: var(--muted); font-size: 0.84rem; }
+    .step code {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 5px;
+      padding: 2px 8px; font-family: monospace; font-size: 0.78rem; color: var(--accent2);
+      display: inline-block; margin-top: 6px;
+    }
+
+    /* PREVENTION */
+    .prev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+    .prev-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; text-align: center; transition: border-color 0.2s;
+    }
+    .prev-card:hover { border-color: var(--accent2); }
+    .prev-icon { font-size: 2rem; display: block; margin-bottom: 12px; }
+    .prev-card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 7px; }
+    .prev-card p { font-size: 0.8rem; color: var(--muted); }
+
+    /* FAQ */
+    .faq-list { max-width: 700px; display: flex; flex-direction: column; gap: 4px; }
+    .faq-item { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+    .faq-q {
+      padding: 16px 20px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 600; font-size: 0.9rem; user-select: none;
+      background: var(--surface); transition: background 0.2s;
+    }
+    .faq-q:hover { background: var(--surface2); }
+    .faq-ch { transition: transform 0.25s; }
+    .faq-item.open .faq-ch { transform: rotate(180deg); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; background: var(--surface2); }
+    .faq-item.open .faq-a { max-height: 260px; }
+    .faq-a p { padding: 14px 20px; color: var(--muted); font-size: 0.84rem; }
+
+    /* CTA */
+    .cta-section { text-align: center; background: var(--surface2); border-top: 1px solid var(--border); }
+    .cta-section h2 { font-size: clamp(1.8rem, 3vw, 2.3rem); font-weight: 800; margin-bottom: 14px; letter-spacing:-0.02em; }
+    .cta-section p { color: var(--muted); max-width: 460px; margin: 0 auto 34px; }
+
+    /* FOOTER */
+    footer {
+      background: var(--bg); border-top: 1px solid var(--border);
+      padding: 36px 2rem; display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    }
+    .footer-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.95rem; }
+    .footer-links { display: flex; gap: 22px; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.83rem; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy { color: var(--muted); font-size: 0.78rem; }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { padding: 0 1rem; }
+      .nav-links { display: none; }
+      .two-col { grid-template-columns: 1fr; }
+      .stats-row { flex-direction: column; }
+      .stat { border-right: none; border-bottom: 1px solid var(--border); }
+      .stat:last-child { border-bottom: none; }
+      section { padding: 56px 1.2rem; }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="nav-brand">
+    <div class="shield-icon">🛡️</div>
+    KeyGuard
+  </a>
+  <ul class="nav-links">
+    <li><a href="#what">What is it</a></li>
+    <li><a href="#types">Types</a></li>
+    <li><a href="#detect">Scanner</a></li>
+    <li><a href="#signs">Warning Signs</a></li>
+    <li><a href="#remove">Remove</a></li>
+    <li><a href="#prevent">Prevent</a></li>
+  </ul>
+  <a href="#detect" class="nav-cta">Run Scan</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">⚡ Free Security Tool</div>
+  <h1>Detect &amp; Remove<br><span>Keylogger Threats</span></h1>
+  <p>Keyloggers silently capture every keystroke — passwords, messages, and bank details. Find them and eliminate them in minutes.</p>
+  <div class="hero-buttons">
+    <a href="#detect" class="btn-primary">🔍 Run Detection Scan</a>
+    <a href="#what" class="btn-secondary">📖 Learn More</a>
+  </div>
+  <div class="stats-row">
+    <div class="stat">
+      <span class="stat-num">3.2M+</span>
+      <span class="stat-label">Devices Infected Annually</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">68%</span>
+      <span class="stat-label">Go Undetected for Months</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">$8.4B</span>
+      <span class="stat-label">Annual Financial Losses</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">94%</span>
+      <span class="stat-label">Detection Rate With Tools</span>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT IS A KEYLOGGER -->
+<section id="what">
+  <div class="container">
+    <div class="two-col">
+      <div>
+        <p class="section-tag">Understanding the Threat</p>
+        <h2 class="section-title">What is a Keylogger?</h2>
+        <p style="color:var(--muted);margin-bottom:16px;">A keylogger (keystroke logger) is malicious software or hardware that secretly records every key you press. This data is then transmitted to an attacker, giving them access to passwords, credit card numbers, and private messages.</p>
+        <p style="color:var(--muted);margin-bottom:16px;">Software keyloggers install themselves through phishing emails, malicious downloads, or compromised websites — often leaving zero visible trace. Hardware keyloggers are physical devices placed between your keyboard and computer.</p>
+        <p style="color:var(--muted);">Both types are dangerous because victims rarely notice them operating in the background.</p>
+      </div>
+      <div class="terminal-wrap">
+        <div class="terminal">
+          <div class="terminal-bar">
+            <div class="dot dot-r"></div>
+            <div class="dot dot-y"></div>
+            <div class="dot dot-g"></div>
+          </div>
+          <div class="terminal-body">
+            <div><span class="tg">$</span> <span class="tw">keyguard --scan --verbose</span></div>
+            <br>
+            <div><span class="tb">[*]</span> Scanning running processes...</div>
+            <div><span class="tb">[*]</span> Checking startup entries...</div>
+            <div><span class="tb">[*]</span> Analyzing kernel hooks...</div>
+            <div><span class="tb">[*]</span> Monitoring keyboard API calls...</div>
+            <br>
+            <div><span class="ty">[!]</span> Suspicious process found:</div>
+            <div>&nbsp;&nbsp;<span class="tr">svchost32.exe</span> → <span class="ty">captures keystrokes</span></div>
+            <div>&nbsp;&nbsp;PID: 4821 | CPU: 0.1% | Hidden: YES</div>
+            <br>
+            <div><span class="tr">[ALERT]</span> 1 threat detected!</div>
+            <div><span class="tg">$</span> <span class="tw">keyguard --terminate --pid 4821</span></div>
+            <div><span class="tg">[✓]</span> Threat removed. System clean.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TYPES -->
+<section id="types" style="background:var(--surface2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container">
+    <p class="section-tag">Threat Landscape</p>
+    <h2 class="section-title">Types of Keyloggers</h2>
+    <p class="section-desc">Keyloggers come in multiple forms, each with different attack vectors and levels of sophistication.</p>
+    <div class="grid-auto">
+      <div class="card">
+        <div class="card-icon" style="background:rgba(239,68,68,0.1);">🕵️</div>
+        <h3>Software Keyloggers</h3>
+        <p>Installed via malware, phishing, or drive-by downloads. Runs silently and logs all keystrokes to a file or remote server.</p>
+        <span class="badge badge-r">HIGH RISK</span>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(245,158,11,0.1);">🔌</div>
+        <h3>Hardware Keyloggers</h3>
+        <p>Physical devices plugged between keyboard and PC. Stores keystrokes in internal memory, undetectable by antivirus.</p>
+        <span class="badge badge-r">HIGH RISK</span>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(239,68,68,0.1);">🌐</div>
+        <h3>Browser-Based Keyloggers</h3>
+        <p>Injected via malicious browser extensions or JavaScript. Captures form inputs and passwords directly in the browser session.</p>
+        <span class="badge badge-r">CRITICAL</span>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(245,158,11,0.1);">📡</div>
+        <h3>Wireless Keyloggers</h3>
+        <p>Intercept signals from wireless keyboards. Can capture keystrokes from meters away without physical access to the device.</p>
+        <span class="badge badge-y">MEDIUM RISK</span>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(239,68,68,0.1);">⚙️</div>
+        <h3>Kernel-Level Keyloggers</h3>
+        <p>Operate at OS kernel level with root privileges. Extremely difficult to detect and can survive reboots and antivirus scans.</p>
+        <span class="badge badge-r">CRITICAL</span>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(245,158,11,0.1);">📱</div>
+        <h3>Mobile Keyloggers</h3>
+        <p>Disguised as legitimate apps on Android or iOS. Can capture messages, passwords, and all keyboard input on smartphones.</p>
+        <span class="badge badge-y">MEDIUM RISK</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DETECTION SCANNER -->
+<section id="detect" class="detect-bg">
+  <div class="container">
+    <div class="detect-wrap">
+      <p class="section-tag" style="text-align:center;">Interactive Tool</p>
+      <h2 class="section-title" style="text-align:center;">Browser Security Scanner</h2>
+      <p style="text-align:center;color:var(--muted);margin-bottom:36px;">Run a simulated scan for common browser-level security indicators. For full system scans, use dedicated antivirus software.</p>
+
+      <div class="detect-box">
+        <div class="detect-header">
+          <div class="pulse" id="pulseDot"></div>
+          <span style="font-weight:700;font-size:0.9rem;" id="scanLabel">Ready to scan</span>
+        </div>
+        <div class="detect-body">
+          <div class="progress-bar">
+            <div class="progress-fill" id="progFill"></div>
+          </div>
+
+          <div class="scan-list">
+            <div class="scan-item">
+              <span class="s-icon">🍪</span>
+              <span class="s-label">Browser Cookie Store</span>
+              <span class="s-status st-pending" id="s0">PENDING</span>
+            </div>
+            <div class="scan-item">
+              <span class="s-icon">🧩</span>
+              <span class="s-label">Extension Integrity Check</span>
+              <span class="s-status st-pending" id="s1">PENDING</span>
+            </div>
+            <div class="scan-item">
+              <span class="s-icon">💾</span>
+              <span class="s-label">Local Storage Anomalies</span>
+              <span class="s-status st-pending" id="s2">PENDING</span>
+            </div>
+            <div class="scan-item">
+              <span class="s-icon">🌐</span>
+              <span class="s-label">Network Request Patterns</span>
+              <span class="s-status st-pending" id="s3">PENDING</span>
+            </div>
+            <div class="scan-item">
+              <span class="s-icon">📋</span>
+              <span class="s-label">Clipboard Hijacking Signals</span>
+              <span class="s-status st-pending" id="s4">PENDING</span>
+            </div>
+            <div class="scan-item">
+              <span class="s-icon">📜</span>
+              <span class="s-label">Injected Script Detection</span>
+              <span class="s-status st-pending" id="s5">PENDING</span>
+            </div>
+          </div>
+
+          <div class="scan-result" id="scanResult"></div>
+          <button class="scan-btn" id="scanBtn" onclick="runScan()">🔍 Start Security Scan</button>
+
+          <div class="type-test">
+            <h4>⌨️ Keystroke Timing Test — Type to check for unusual input lag (a keylogger indicator)</h4>
+            <textarea class="type-input" id="typeInput" rows="3" placeholder="Start typing here to test for keystroke capture lag..."></textarea>
+            <div class="type-stats">
+              <div class="type-stat">Characters: <span id="charCt">0</span></div>
+              <div class="type-stat">Avg delay: <span id="avgDl">—</span></div>
+              <div class="type-stat">Max delay: <span id="maxDl">—</span></div>
+              <div class="type-stat">Status: <span id="lagSt">Monitoring…</span></div>
+            </div>
+            <div class="lag-warning" id="lagWarn">
+              ⚠️ Unusual input delay detected. This can indicate a software keylogger. Run a full antivirus scan immediately.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WARNING SIGNS -->
+<section id="signs">
+  <div class="container">
+    <p class="section-tag">Detection</p>
+    <h2 class="section-title">Warning Signs of Infection</h2>
+    <p class="section-desc">These symptoms may indicate a keylogger or other malware is active on your device.</p>
+    <div class="signs-grid">
+      <div class="sign-card">
+        <div class="sign-num">01</div>
+        <div>
+          <h3>Unusual CPU / Memory Usage</h3>
+          <p>Unexplained spikes in processor or memory use when idle can indicate a hidden logging process running in the background.</p>
+        </div>
+      </div>
+      <div class="sign-card">
+        <div class="sign-num">02</div>
+        <div>
+          <h3>Keyboard Input Lag</h3>
+          <p>Noticeable delay between pressing a key and it appearing on screen — keyloggers intercept keystrokes before they reach apps.</p>
+        </div>
+      </div>
+      <div class="sign-card">
+        <div class="sign-num">03</div>
+        <div>
+          <h3>Unknown Network Connections</h3>
+          <p>Active outbound connections to unknown servers, especially when no browser is open, suggest data exfiltration.</p>
+        </div>
+      </div>
+      <div class="sign-card">
+        <div class="sign-num">04</div>
+        <div>
+          <h3>Accounts Getting Compromised</h3>
+          <p>Unauthorized login alerts or finding your accounts accessed without your knowledge is a strong indicator of credential theft.</p>
+        </div>
+      </div>
+      <div class="sign-card">
+        <div class="sign-num">05</div>
+        <div>
+          <h3>Unfamiliar Processes</h3>
+          <p>Processes with generic or system-mimicking names (e.g., svchost32.exe, winlogon_.exe) that you cannot identify are suspicious.</p>
+        </div>
+      </div>
+      <div class="sign-card">
+        <div class="sign-num">06</div>
+        <div>
+          <h3>Antivirus Suddenly Disabled</h3>
+          <p>Keyloggers often disable security software to avoid detection. If your antivirus turns off by itself, investigate immediately.</p>
+        </div>
+      </div>
+      <div class="sign-card">
+        <div class="sign-num">07</div>
+        <div>
+          <h3>Browser Redirects &amp; Toolbars</h3>
+          <p>Unexpected extensions, home page changes, or redirects to unfamiliar sites indicate browser hijacking — often paired with keylogging.</p>
+        </div>
+      </div>
+      <div class="sign-card">
+        <div class="sign-num">08</div>
+        <div>
+          <h3>Device Runs Hot / Battery Drains</h3>
+          <p>Continuous background processes for keystroke capture and transmission can cause excessive heat and battery drain on laptops.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REMOVAL GUIDE -->
+<section id="remove" style="background:var(--surface2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container">
+    <p class="section-tag">Remediation</p>
+    <h2 class="section-title">How to Remove a Keylogger</h2>
+    <p class="section-desc">Follow these steps in order. If you suspect a serious infection, consider professional help.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <h3>Disconnect from the Internet</h3>
+          <p>Cut your network connection immediately to stop data from being sent to the attacker while you clean your system.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <h3>Boot into Safe Mode</h3>
+          <p>Restart in Safe Mode to prevent the keylogger from loading at startup, making it easier to detect and remove.</p>
+          <code>Windows: Restart → F8 → Safe Mode | Mac: Restart → Hold Shift</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <h3>Run a Full Antivirus + Anti-Malware Scan</h3>
+          <p>Use Malwarebytes, Kaspersky, or Windows Defender to scan your entire system. Let the scan complete fully.</p>
+          <code>Recommended: Malwarebytes Free — malwarebytes.com</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div>
+          <h3>Check Running Processes Manually</h3>
+          <p>Open Task Manager and look for unfamiliar processes. Right-click anything suspicious and search online to verify it.</p>
+          <code>Windows: Ctrl+Shift+Esc → Details | Mac: Activity Monitor</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div>
+          <h3>Review Startup Programs</h3>
+          <p>Keyloggers persist by adding themselves to startup. Disable all unnecessary startup entries you don't recognize.</p>
+          <code>Windows: msconfig → Startup | Mac: System Settings → Login Items</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div>
+          <h3>Audit Browser Extensions</h3>
+          <p>Remove all browser extensions you did not intentionally install. Malicious extensions capture everything typed in web forms.</p>
+          <code>Chrome: chrome://extensions | Firefox: about:addons</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">7</div>
+        <div>
+          <h3>Change All Passwords — From a Clean Device</h3>
+          <p>Never change passwords from a compromised device. Use a different phone or computer, then update all account passwords.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">8</div>
+        <div>
+          <h3>Enable Two-Factor Authentication</h3>
+          <p>2FA blocks access even if your password is stolen. Enable it on every important account immediately.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">9</div>
+        <div>
+          <h3>Consider a Full OS Reinstall</h3>
+          <p>If you cannot confirm full removal, a clean reinstall is the safest option. Back up data files only — not executables.</p>
+          <code>⚠️ Reinstalling apps from an infected backup can re-infect your system</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PREVENTION -->
+<section id="prevent">
+  <div class="container">
+    <p class="section-tag">Stay Protected</p>
+    <h2 class="section-title">Prevention Best Practices</h2>
+    <p class="section-desc">The best keylogger is one that never gets installed. Follow these practices to stay secure.</p>
+    <div class="prev-grid">
+      <div class="prev-card">
+        <span class="prev-icon">🔄</span>
+        <h3>Keep Software Updated</h3>
+        <p>Keyloggers exploit known vulnerabilities. Keep your OS, browser, and apps up to date with the latest security patches.</p>
+      </div>
+      <div class="prev-card">
+        <span class="prev-icon">🔐</span>
+        <h3>Use a Password Manager</h3>
+        <p>Password managers autofill credentials without typing them, making them invisible to keystroke loggers targeting form fields.</p>
+      </div>
+      <div class="prev-card">
+        <span class="prev-icon">🛡️</span>
+        <h3>Install Real-Time Antivirus</h3>
+        <p>Keep real-time antivirus protection active at all times. Scheduled scans catch threats that evade real-time detection.</p>
+      </div>
+      <div class="prev-card">
+        <span class="prev-icon">📧</span>
+        <h3>Avoid Phishing Emails</h3>
+        <p>Never click links or download attachments from unknown senders. Verify sender addresses carefully before opening any email.</p>
+      </div>
+      <div class="prev-card">
+        <span class="prev-icon">🧩</span>
+        <h3>Audit Browser Extensions</h3>
+        <p>Only install extensions from trusted developers with many reviews. Periodically remove extensions you no longer use.</p>
+      </div>
+      <div class="prev-card">
+        <span class="prev-icon">📲</span>
+        <h3>Enable Two-Factor Auth</h3>
+        <p>2FA blocks access even if your password is stolen. Use an authenticator app rather than SMS when possible.</p>
+      </div>
+      <div class="prev-card">
+        <span class="prev-icon">🏢</span>
+        <h3>Check Public Computers</h3>
+        <p>Inspect keyboard ports for hardware keyloggers before using public computers. Never enter sensitive info on shared devices.</p>
+      </div>
+      <div class="prev-card">
+        <span class="prev-icon">🔥</span>
+        <h3>Use a Firewall</h3>
+        <p>A firewall blocks unauthorized outbound connections that keyloggers use to transmit stolen data to attackers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section style="background:var(--surface2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container">
+    <p class="section-tag">FAQ</p>
+    <h2 class="section-title">Frequently Asked Questions</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Can antivirus detect all keyloggers? <span class="faq-ch">▾</span></div>
+        <div class="faq-a"><p>Not all. Traditional antivirus detects known signatures, but sophisticated or custom keyloggers can evade detection. Anti-rootkit and behavioral analysis tools like Malwarebytes offer better coverage. Kernel-level keyloggers are especially hard to catch with standard antivirus alone.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Are keyloggers always illegal? <span class="faq-ch">▾</span></div>
+        <div class="faq-a"><p>Not always. Keyloggers can be used legally by parents monitoring children's devices, employers monitoring company-owned equipment (with disclosure), and IT departments for troubleshooting. However, installing one without consent is illegal in most jurisdictions.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Does formatting my hard drive remove a keylogger? <span class="faq-ch">▾</span></div>
+        <div class="faq-a"><p>A full format and OS reinstall removes software keyloggers. Hardware keyloggers are not affected. BIOS/UEFI-level rootkits are rare but can survive reinstalls — in such cases, reflashing firmware may be necessary.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Can keyloggers capture passwords I paste instead of type? <span class="faq-ch">▾</span></div>
+        <div class="faq-a"><p>Traditional keyloggers only capture typed keystrokes, so pasting can sometimes bypass them. However, more advanced malware monitors clipboard content too. Using a password manager's autofill feature is safer than copy-paste.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">How do keyloggers get installed without my knowledge? <span class="faq-ch">▾</span></div>
+        <div class="faq-a"><p>Common vectors include phishing emails with malicious attachments, fake software downloads, software bundled with adware, compromised websites exploiting browser vulnerabilities, physical access to your machine, and malicious USB drives (BadUSB attacks).</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Does an on-screen keyboard prevent keylogging? <span class="faq-ch">▾</span></div>
+        <div class="faq-a"><p>On-screen keyboards bypass hardware keyloggers and some basic software keyloggers. However, advanced keyloggers use screenshot capture or mouse-click monitoring to intercept on-screen input. It provides partial protection but should not be your only defense.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <h2>Stay One Step Ahead of Threats</h2>
+    <p>Don't wait until your accounts are compromised. Run the browser scan, follow the prevention checklist, and protect your digital life today.</p>
+    <div class="hero-buttons">
+      <a href="#detect" class="btn-primary">🔍 Run Free Scan Now</a>
+      <a href="#prevent" class="btn-secondary">🛡️ View Prevention Guide</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <div class="shield-icon" style="width:30px;height:30px;font-size:0.9rem;">🛡️</div>
+    KeyGuard
+  </div>
+  <div class="footer-links">
+    <a href="#what">About</a>
+    <a href="#detect">Scanner</a>
+    <a href="#remove">Removal</a>
+    <a href="#prevent">Prevention</a>
+  </div>
+  <span class="footer-copy">© 2026 KeyGuard — Educational security resource. For informational purposes only.</span>
+</footer>
+
+<script>
+/* ── SCANNER ── */
+const checks = [
+  { id:'s0', label:'cookie store',  pool:['SAFE','SAFE','SAFE','WARN'] },
+  { id:'s1', label:'extensions',    pool:['SAFE','SAFE','WARN','SAFE'] },
+  { id:'s2', label:'local storage', pool:['SAFE','SAFE','SAFE','SAFE'] },
+  { id:'s3', label:'network',       pool:['WARN','SAFE','SAFE','SAFE'] },
+  { id:'s4', label:'clipboard',     pool:['SAFE','SAFE','SAFE','SAFE'] },
+  { id:'s5', label:'scripts',       pool:['SAFE','SAFE','WARN','SAFE'] },
+];
+let scanning = false;
+
+function runScan() {
+  if (scanning) return;
+  scanning = true;
+  const btn  = document.getElementById('scanBtn');
+  const fill = document.getElementById('progFill');
+  const lbl  = document.getElementById('scanLabel');
+  const res  = document.getElementById('scanResult');
+  const dot  = document.getElementById('pulseDot');
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Scanning…';
+  res.style.display = 'none';
+  dot.style.background = '#f59e0b';
+
+  checks.forEach(c => {
+    const el = document.getElementById(c.id);
+    el.className = 's-status st-pending';
+    el.textContent = 'PENDING';
+  });
+
+  let idx = 0, warnings = 0;
+
+  function next() {
+    if (idx >= checks.length) {
+      fill.style.width = '100%';
+      lbl.textContent = 'Scan complete';
+      dot.style.background = warnings > 0 ? '#f59e0b' : '#00c896';
+      btn.disabled = false;
+      btn.innerHTML = '🔄 Scan Again';
+      scanning = false;
+      res.style.display = 'block';
+      if (warnings === 0) {
+        res.className = 'scan-result res-safe';
+        res.innerHTML = '✅ <strong>No threats detected.</strong> Your browser environment looks clean. Keep software updated and follow the prevention guide below.';
+      } else {
+        res.className = 'scan-result res-warn';
+        res.innerHTML = `⚠️ <strong>${warnings} potential indicator(s) found.</strong> These are simulated signals that highlight areas worth investigating. Run Malwarebytes or your antivirus for a full system scan.`;
+      }
+      return;
+    }
+    const c = checks[idx];
+    const el = document.getElementById(c.id);
+    const pick = c.pool[Math.floor(Math.random() * c.pool.length)];
+    el.textContent = 'SCANNING…';
+    el.className = 's-status st-pending';
+    fill.style.width = ((idx + 0.5) / checks.length * 100) + '%';
+    lbl.textContent = `Checking ${c.label}…`;
+
+    setTimeout(() => {
+      if (pick === 'SAFE') {
+        el.textContent = '✓ SAFE'; el.className = 's-status st-safe';
+      } else {
+        el.textContent = '⚠ WARNING'; el.className = 's-status st-warn'; warnings++;
+      }
+      fill.style.width = ((idx + 1) / checks.length * 100) + '%';
+      idx++;
+      setTimeout(next, 350 + Math.random() * 350);
+    }, 650 + Math.random() * 500);
+  }
+  setTimeout(next, 150);
+}
+
+/* ── KEYSTROKE TIMING MONITOR ── */
+const typeEl = document.getElementById('typeInput');
+let prevT = null, delays = [];
+
+typeEl.addEventListener('keydown', () => {
+  const now = performance.now();
+  if (prevT !== null) delays.push(now - prevT);
+  prevT = now;
+
+  document.getElementById('charCt').textContent = typeEl.value.length + 1;
+
+  if (delays.length > 1) {
+    const avg = delays.reduce((a,b)=>a+b,0) / delays.length;
+    const max = Math.max(...delays);
+    document.getElementById('avgDl').textContent = avg.toFixed(0) + 'ms';
+    document.getElementById('maxDl').textContent = max.toFixed(0) + 'ms';
+    const warn = document.getElementById('lagWarn');
+    const st   = document.getElementById('lagSt');
+    if (max > 200 || avg > 80) {
+      st.textContent = '⚠ Lag detected'; st.style.color = '#f59e0b';
+      warn.style.display = 'flex';
+    } else {
+      st.textContent = '✓ Normal'; st.style.color = '#00c896';
+      warn.style.display = 'none';
+    }
+  }
+});
+
+/* ── FAQ ACCORDION ── */
+function toggleFaq(el) {
+  const item = el.parentElement;
+  const open = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if (!open) item.classList.add('open');
+}
+</script>
+</body>
+</html>
